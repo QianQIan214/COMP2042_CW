@@ -1,5 +1,7 @@
-package com.comp2042;
+package com.comp2042.view;
 
+import com.comp2042.app.Main;
+import com.comp2042.controller.MainMenuController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;

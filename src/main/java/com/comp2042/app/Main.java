@@ -1,5 +1,6 @@
-package com.comp2042;
+package com.comp2042.app;
 
+import com.comp2042.view.ViewManager;
 import javafx.application.Application;
 import javafx.stage.Stage;
 

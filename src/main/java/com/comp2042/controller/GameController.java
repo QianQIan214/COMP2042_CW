@@ -1,16 +1,26 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.model.Game;
+import com.comp2042.model.Obstacle;
+import com.comp2042.model.Snake;
+import com.comp2042.model.coins.BlueCoin;
+import com.comp2042.model.coins.Coin;
+import com.comp2042.model.coins.GoldCoin;
+import com.comp2042.model.coins.RainbowCoin;
+import com.comp2042.model.coins.RedCoin;
+import com.comp2042.model.coins.SilverCoin;
+import com.comp2042.view.GameView;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
+/*import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer; */
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.io.File;
+//import java.io.File;
 import java.util.Random;
 
 public class GameController {
@@ -19,19 +29,19 @@ public class GameController {
     private GameView gameView;
     private Game game;
     private Stage stage;
-    private String coinSoundPath = "resources/views/res/coinSound.wav";
+    //private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
 
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
     private boolean keyPressed = false;
 
-    private int legacyScoreMultiplier = 2;
+    /* private int legacyScoreMultiplier = 2;
 
     private void calculateBonusScore() {
         int bonus = game.getScorePoints() * legacyScoreMultiplier;
         System.out.println("Bonus score: " + bonus);
-    }
+    } */
 
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
@@ -139,9 +149,9 @@ public class GameController {
         animation.stop();
 
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
+        coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
 
-        int unusedObstacleCount = new Random().nextInt(game.getWidth() * game.getHeight() / 20) + 3;
+        //int unusedObstacleCount = new Random().nextInt(game.getWidth() * game.getHeight() / 20) + 3;
 
         animation.setRate(game.getSpeed());
         key = KeyCode.LEFT;
@@ -178,17 +188,17 @@ public class GameController {
             int ran = rnd.nextInt(12);
             if (ran == 1) {
                 coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 1) {
+            } else if (ran == 2) {
                 coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
             } else if (ran == 3) {
                 coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
             } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
                 coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
             } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
+                coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
             }
         } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
+            coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
         }
     }
 }

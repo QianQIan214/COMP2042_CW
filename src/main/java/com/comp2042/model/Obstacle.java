@@ -1,5 +1,6 @@
-package com.comp2042;
+package com.comp2042.model;
 
+import com.comp2042.model.coins.Coin;
 import javafx.scene.paint.Color;
 
 import java.awt.*;
@@ -25,8 +26,8 @@ public class Obstacle {
         Point p;
         for (int i=0; i<amount; i++) {
             do {
-                p = new Point(rnd.nextInt(x) + 1, rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p));
+                p = new Point(rnd.nextInt(x) , rnd.nextInt(y));
+            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p) || obstacles.contains(p));
             obstacles.add(p);
         }
     }

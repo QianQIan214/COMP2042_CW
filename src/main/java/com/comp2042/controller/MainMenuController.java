@@ -8,6 +8,7 @@ import com.comp2042.model.coins.Coin;
 import com.comp2042.model.coins.RedCoin;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
+import com.comp2042.model.Difficulty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,7 +20,7 @@ public class MainMenuController {
     private static final int X_VALUE = 20;
     private static final int Y_VALUE = 20;
     private static final boolean POWER_UP = true;
-    private static final char DIFFICULTY = 'N';
+    private static final Difficulty DIFFICULTY = Difficulty.NORMAL;
 
     private Scene gameScene;
 

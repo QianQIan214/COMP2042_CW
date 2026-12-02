@@ -1,9 +1,11 @@
 package com.comp2042.model;
 
+
 import com.comp2042.model.coins.Coin;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
+import com.comp2042.model.Direction;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -38,10 +40,10 @@ public class Snake {
         this.gy = y;
     }
 
-    public void move(char dir) {
+    public void move(Direction dir) {
         body.add(new Point(head));
         switch (dir) {
-            case 'U':
+            case UP:
                 snakeDir = 0;
                 head.translate(0, -1);
                 if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
@@ -52,7 +54,7 @@ public class Snake {
                 }
                 break;
 
-            case 'D':
+            case DOWN:
                 snakeDir = 180;
                 head.translate(0, 1);
                 if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
@@ -63,7 +65,7 @@ public class Snake {
                 }
                 break;
 
-            case 'L':
+            case LEFT:
                 snakeDir = 270;
                 head.translate(-1, 0);
                 if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
@@ -74,7 +76,7 @@ public class Snake {
                 }
                 break;
 
-            case 'R':
+            case RIGHT:
                 snakeDir = 90;
                 head.translate(1, 0);
                 if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {

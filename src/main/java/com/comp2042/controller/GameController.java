@@ -3,24 +3,17 @@ package com.comp2042.controller;
 import com.comp2042.model.Game;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
-import com.comp2042.model.coins.BlueCoin;
-import com.comp2042.model.coins.Coin;
-import com.comp2042.model.coins.GoldCoin;
-import com.comp2042.model.coins.RainbowCoin;
-import com.comp2042.model.coins.RedCoin;
-import com.comp2042.model.coins.SilverCoin;
+import com.comp2042.model.coins.*;
 import com.comp2042.view.GameView;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-/*import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer; */
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import com.comp2042.model.Direction;
 
-//import java.io.File;
 import java.util.Random;
 
 public class GameController {
@@ -29,19 +22,13 @@ public class GameController {
     private GameView gameView;
     private Game game;
     private Stage stage;
-    //private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
 
+    private Direction nextDirection = Direction.LEFT;
+    private boolean directionQueued = false;
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
     private boolean keyPressed = false;
-
-    /* private int legacyScoreMultiplier = 2;
-
-    private void calculateBonusScore() {
-        int bonus = game.getScorePoints() * legacyScoreMultiplier;
-        System.out.println("Bonus score: " + bonus);
-    } */
 
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
         this.snek = snek;
@@ -60,15 +47,8 @@ public class GameController {
             return;
         } else {
 
-            if (key.equals(KeyCode.LEFT)) {
-                snek.move('L');
-            } else if (key.equals(KeyCode.RIGHT)) {
-                snek.move('R');
-            } else if (key.equals(KeyCode.UP)) {
-                snek.move('U');
-            } else if (key.equals(KeyCode.DOWN)) {
-                snek.move('D');
-            }
+           snek.move(nextDirection);
+           directionQueued = false ;
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
                 powerCoin();
@@ -91,6 +71,14 @@ public class GameController {
             gameView.updateScoreLabel();
         }
     }));
+    private Direction toDirection(KeyCode code){
+        return switch (code){
+            case UP -> Direction.UP;
+            case DOWN -> Direction.DOWN;
+            case LEFT -> Direction.LEFT;
+            default -> Direction.RIGHT;
+        };
+    }
 
     public void handle(KeyEvent event) {
         if (event.getCode().isArrowKey()) animation.play();
@@ -99,6 +87,7 @@ public class GameController {
             lastKey = key;
             key = event.getCode();
             keyPressed = true;
+            nextDirection = toDirection(key);
             gameView.turnDir(snek);
         }
 

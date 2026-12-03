@@ -1,193 +1,208 @@
 package com.comp2042.controller;
 
-import com.comp2042.model.Game;
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
-import com.comp2042.model.coins.*;
+import com.comp2042.entity.Board;
+import com.comp2042.entity.Direction;
+import com.comp2042.entity.Game;
+import com.comp2042.entity.Snake;
+import com.comp2042.entity.coins.BlueCoin;
+import com.comp2042.entity.coins.Coin;
+import com.comp2042.entity.coins.GoldCoin;
+import com.comp2042.entity.coins.NormalCoin;
+import com.comp2042.entity.coins.RainbowCoin;
+import com.comp2042.entity.coins.SilverCoin;
 import com.comp2042.view.GameView;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.util.Duration;
-import com.comp2042.model.Direction;
 
+import java.awt.Point;
 import java.util.Random;
 
+/** Coordinates keyboard input, the game loop and updates to the view. */
 public class GameController {
-    private Snake snek;
+    private static final int COIN_ROLL_RANGE = 12;
+    private static final int MIN_SILVER_OBSTACLES = 3;
+    private static final int SILVER_OBSTACLE_AREA_DIVISOR = 20;
+
+    private final Board board;
+    private final Game game;
+    private final GameView gameView;
+    private final Stage stage;
+    private final Runnable showMainMenu;
+    private final Random random = new Random();
+    private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> moveSnake()));
+    private Snake snake;
     private Coin coin;
-    private GameView gameView;
-    private Game game;
-    private Stage stage;
-    private Obstacle obstacle;
+    private Direction nextDirection;
+    private boolean directionQueued;
 
-    private Direction nextDirection = Direction.LEFT;
-    private boolean directionQueued = false;
-    public static KeyCode key = KeyCode.LEFT;
-    public static KeyCode lastKey = KeyCode.LEFT;
-    private boolean keyPressed = false;
-
-    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
-        this.snek = snek;
+    /**
+     * Connects an initial round to its scene, registers keyboard input and displays the first frame.
+     *
+     * @param snake snake in its starting configuration
+     * @param coin initial coin, possibly with no position on a full board
+     * @param game rules and score for the round
+     * @param gameView view used to display the round
+     * @param stage window that hosts the game scene
+     * @param showMainMenu action that reopens the main menu when the player leaves the round
+     */
+    public GameController(Snake snake, Coin coin, Game game, GameView gameView, Stage stage, Runnable showMainMenu) {
+        this.board = game.getBoard();
+        this.snake = snake;
         this.coin = coin;
-        this.gameView = gameView;
         this.game = game;
+        this.gameView = gameView;
         this.stage = stage;
+        this.showMainMenu = showMainMenu;
+        nextDirection = snake.getDirection();
 
-        this.obstacle = obstacle;
+        game.setWon(coin.getPos() == null);
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, event -> animation.stop());
+        gameView.getScene().setOnKeyPressed(this::handle);
+        gameView.drawGrid(coin, snake);
+        updateStatus();
     }
 
-    private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-        if (snek.getDead()) {
+    /**
+     * Advances one tick, resolves eating and collisions, and updates the game view.
+     * A missing position for the next coin marks the round as won.
+     */
+    private void moveSnake() {
+        if (snake.getDead() || game.gameWon()) {
             return;
-        } else {
-
-           snek.move(nextDirection);
-           directionQueued = false ;
-
-            if (!snek.getDead() && snek.ateCoin(coin)) {
-                powerCoin();
-                game.incScore();
-                if (game.gameWon()) {
-                    gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
-                    return;
-                }
-                newCoin();
-            }
-
-            keyPressed = false;
-
-            if (!snek.getDead() || snek.hitSelf()) {
-                gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
-            }
-
-            gameView.gameWon();
-            gameView.gameOver(snek);
-            gameView.updateScoreLabel();
-        }
-    }));
-    private Direction toDirection(KeyCode code){
-        return switch (code){
-            case UP -> Direction.UP;
-            case DOWN -> Direction.DOWN;
-            case LEFT -> Direction.LEFT;
-            default -> Direction.RIGHT;
-        };
-    }
-
-    public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey()) animation.play();
-
-        if (valKey(event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            nextDirection = toDirection(key);
-            gameView.turnDir(snek);
         }
 
-        if (event.getCode().equals(KeyCode.P)) {
+        snake.move(nextDirection);
+        directionQueued = false;
+
+        if (!snake.getDead() && snake.ateCoin(coin)) {
+            applyCoinEffect();
+            coin = nextCoin();
+            game.setWon(coin.getPos() == null);
+        }
+
+        if (snake.getDead() || game.gameWon()) {
             animation.stop();
         }
-
-        if (event.getCode().equals(KeyCode.TAB)) {
-            reset();
-            gameView.scoreLabel.setText("Score: " + game.getScorePoints());
+        if (!snake.getDead() || snake.hitSelf()) {
+            gameView.drawGrid(coin, snake);
         }
+        updateStatus();
+    }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 35;");
-        }
-
-        if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 15;");
-        }
-
-        if (event.getCode().equals(KeyCode.ESCAPE)) {
-            MainMenuController mainMenuController = new MainMenuController();
-            mainMenuController.getViewManager().getPrimaryStage().show();
-            mainMenuController.getViewManager().getGameStage().close();
+    /**
+     * Routes a key press to movement, pause, restart, resizing or return to the menu.
+     *
+     * @param event key press from the game scene
+     */
+    public void handle(KeyEvent event) {
+        switch (event.getCode()) {
+            case UP -> queueDirection(Direction.UP);
+            case DOWN -> queueDirection(Direction.DOWN);
+            case LEFT -> queueDirection(Direction.LEFT);
+            case RIGHT -> queueDirection(Direction.RIGHT);
+            case P -> animation.stop();
+            case TAB -> reset();
+            case PLUS -> resize(true);
+            case MINUS -> resize(false);
+            case ESCAPE -> {
+                animation.stop();
+                showMainMenu.run();
+                stage.close();
+            }
+            default -> {
+                // Other keys have no game action.
+            }
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        else {
-            if (key.equals(KeyCode.LEFT)) if (!this.key.equals(KeyCode.RIGHT)) return true;
-            if (key.equals(KeyCode.RIGHT)) if (!this.key.equals(KeyCode.LEFT)) return true;
-            if (key.equals(KeyCode.DOWN)) if (!this.key.equals(KeyCode.DOWN)) return true;
-            if (key.equals(KeyCode.UP)) return !this.key.equals(KeyCode.DOWN);
-            return false;
+    /**
+     * Starts or resumes movement and queues at most one non-reversing input per tick.
+     *
+     * @param direction direction requested by the player
+     */
+    private void queueDirection(Direction direction) {
+        if (snake.getDead() || game.gameWon()) {
+            return;
+        }
+        animation.play();
+        if (!directionQueued && !direction.isOpposite(nextDirection)) {
+            nextDirection = direction;
+            directionQueued = true;
         }
     }
 
+    /**
+     * Changes the window display mode and redraws the current frame at the new size.
+     *
+     * @param fullscreen {@code true} for fullscreen, {@code false} for windowed mode
+     */
+    private void resize(boolean fullscreen) {
+        gameView.setFullscreen(fullscreen, stage);
+        gameView.drawGrid(coin, snake);
+    }
+
+    /** Clears the round and draws a fresh board that waits for directional input. */
     private void reset() {
-
-        animation.jumpTo(Duration.ZERO);
         animation.stop();
-
-        snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-
-        //int unusedObstacleCount = new Random().nextInt(game.getWidth() * game.getHeight() / 20) + 3;
-
+        animation.jumpTo(Duration.ZERO);
         animation.setRate(game.getSpeed());
-        key = KeyCode.LEFT;
-        keyPressed = false;
+
+        board.clearObstacles();
+        snake = new Snake(board, game.wrapsAtWalls());
+        coin = new NormalCoin(board.randomFreeCell(snake));
+        nextDirection = snake.getDirection();
+        directionQueued = false;
         game.resetScore();
-        obstacle.reset();
+        game.setWon(coin.getPos() == null);
 
-        gameView.gameWon();
-        gameView.gameOver(snek);
-        gameView.updateScoreLabel();
-
-        gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
+        gameView.drawGrid(coin, snake);
+        updateStatus();
     }
 
-    private void powerCoin() {
+    /** Sends the current outcome and score to the view. */
+    private void updateStatus() {
+        gameView.showStatus(snake.getDead(), game.gameWon(), game.getScorePoints());
+    }
+
+    /** Clears temporary effects, applies the collected coin's effect and adds its points. */
+    private void applyCoinEffect() {
         animation.setRate(game.getSpeed());
-        snek.ignoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
-        } else if (coin.getClass().equals(SilverCoin.class)){
-            Random rnd = new Random();
-            obstacle.newObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            game.decMaxScore(obstacle.getObstacles().size());
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snek.ignoreBorders(true);
+        snake.ignoreBorders(false);
+        if (coin instanceof RainbowCoin rainbow) {
+            animation.setRate(game.getSpeed() + rainbow.getSpeedBonus());
+        } else if (coin instanceof SilverCoin) {
+            int obstacleRange = Math.max(1, board.getWidth() * board.getHeight() / SILVER_OBSTACLE_AREA_DIVISOR);
+            board.addRandomObstacles(snake, coin.getPos(), random.nextInt(obstacleRange) + MIN_SILVER_OBSTACLES);
+        } else if (coin instanceof BlueCoin) {
+            snake.ignoreBorders(true);
         }
         game.addPoints(coin.getPoints());
     }
 
-    private void newCoin() {
-        if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 2) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else {
-                coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            }
-        } else {
-            coin = new RedCoin(game.getWidth(), game.getHeight(), snek, obstacle);
+    /**
+     * Selects the next coin type and places it in an available cell.
+     *
+     * @return the next coin, with a {@code null} position if the board is full
+     */
+    private Coin nextCoin() {
+        Point position = board.randomFreeCell(snake);
+        if (position == null || !game.isPowerUp()) {
+            return new NormalCoin(position);
         }
+        return switch (random.nextInt(COIN_ROLL_RANGE)) {
+            case 1 -> new GoldCoin(position);
+            case 2 -> new RainbowCoin(position);
+            case 3 -> new BlueCoin(position);
+            case 4 -> board.hasObstacles() ? new NormalCoin(position) : new SilverCoin(position);
+            default -> new NormalCoin(position);
+        };
     }
 }
+

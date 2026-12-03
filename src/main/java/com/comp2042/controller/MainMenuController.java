@@ -1,72 +1,45 @@
 package com.comp2042.controller;
 
 import com.comp2042.app.Main;
-import com.comp2042.model.Game;
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
-import com.comp2042.model.coins.Coin;
-import com.comp2042.model.coins.RedCoin;
+import com.comp2042.entity.Board;
+import com.comp2042.entity.Difficulty;
+import com.comp2042.entity.Game;
+import com.comp2042.entity.Snake;
+import com.comp2042.entity.coins.Coin;
+import com.comp2042.entity.coins.NormalCoin;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
-import com.comp2042.model.Difficulty;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+/** Starts a game from the JavaFX main menu. */
 public class MainMenuController {
-
-    private static final int X_VALUE = 20;
-    private static final int Y_VALUE = 20;
+    private static final int BOARD_WIDTH = 20;
+    private static final int BOARD_HEIGHT = 20;
     private static final boolean POWER_UP = true;
-    private static final Difficulty DIFFICULTY = Difficulty.NORMAL;
+    private static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
 
-    private Scene gameScene;
+    private final ViewManager viewManager = Main.getViewManager();
 
-    private ViewManager viewManager = Main.getViewManager();
+    /** Creates the controller when JavaFX loads the main-menu FXML. */
+    public MainMenuController() {
+    }
 
+    /** Creates the default game and switches from the main menu to its stage. */
     public void handleStart() {
         viewManager.initGameStage();
-
         Stage gameStage = viewManager.getGameStage();
-        launchSnake(gameStage);
-        gameStage.setScene(gameScene);
-        viewManager.getPrimaryStage().close();
+        Stage mainMenu = viewManager.getPrimaryStage();
+
+        Board board = new Board(BOARD_WIDTH, BOARD_HEIGHT);
+        Game game = new Game(board, POWER_UP, DEFAULT_DIFFICULTY);
+        Snake snake = new Snake(board, game.wrapsAtWalls());
+        Coin coin = new NormalCoin(board.randomFreeCell(snake));
+        GameView gameView = new GameView(board);
+        new GameController(snake, coin, game, gameView, gameStage, mainMenu::show);
+
+        gameStage.setScene(gameView.getScene());
         gameStage.show();
-    }
-
-    private void launchSnake(Stage gameStage) {
-        Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
-        Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
-        Snake snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        Coin coin = new RedCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-
-        GameView gameView = new GameView(game);
-        GameController controller = new GameController(snake, coin, game, gameView, obstacle, gameStage);
-
-        StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
-
-        gameScene.setOnKeyPressed(controller::handle);
-
-        gameView.makeScene(gameScene, snake, coin);
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel, gameView.scoreLabel);
-        gamePane.setPadding(new Insets(20));
-        gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
-    }
-
-    public ViewManager getViewManager() {
-        return viewManager;
-    }
-
-    public static int getxValue() {
-        return X_VALUE;
-    }
-
-    public static int getyValue() {
-        return Y_VALUE;
+        mainMenu.close();
     }
 }
+

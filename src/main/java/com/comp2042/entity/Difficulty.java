@@ -1,4 +1,4 @@
-package com.comp2042.model;
+package com.comp2042.entity;
 
 /** Game difficulty: base movement speed and whether the snake wraps at walls.*/
 public enum Difficulty {

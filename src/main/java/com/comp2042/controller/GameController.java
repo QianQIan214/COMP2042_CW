@@ -60,6 +60,12 @@ public class GameController {
         this.showMainMenu = showMainMenu;
         nextDirection = snake.getDirection();
 
+        board.addRandomObstacles(
+                snake,
+                coin.getPos(),
+                game.getDifficulty().getInitialObstacleCount()
+        );
+
         game.setWon(coin.getPos() == null);
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
@@ -157,6 +163,14 @@ public class GameController {
         board.clearObstacles();
         snake = new Snake(board, game.wrapsAtWalls());
         coin = new NormalCoin(board.randomFreeCell(snake));
+
+        board.addRandomObstacles(
+                snake,
+                coin.getPos(),
+                game.getDifficulty().getInitialObstacleCount()
+        );
+
+
         nextDirection = snake.getDirection();
         directionQueued = false;
         game.resetScore();
@@ -199,8 +213,12 @@ public class GameController {
         return switch (random.nextInt(COIN_ROLL_RANGE)) {
             case 1 -> new GoldCoin(position);
             case 2 -> new RainbowCoin(position);
-            case 3 -> new BlueCoin(position);
-            case 4 -> board.hasObstacles() ? new NormalCoin(position) : new SilverCoin(position);
+            case 3 -> game.getDifficulty().allowsBlueCoin()
+                    ?new BlueCoin(position)
+                    :new NormalCoin(position);
+            case 4 -> game.getDifficulty().allowsSilverCoin()
+                    ? new SilverCoin(position)
+                    : new NormalCoin(position);
             default -> new NormalCoin(position);
         };
     }

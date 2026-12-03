@@ -1,35 +1,49 @@
 package com.comp2042.entity;
 
-/** Game difficulty: base movement speed and whether the snake wraps at walls.*/
+/** Defines the movement and coin rules for each game mode.*/
 public enum Difficulty {
-    EASY (8.5, true),
-    NORMAL (8.5, false),
-    HARD (13, false);
+    EASY (5.0, true, false,false, 0),
+    NORMAL (8.5, true, true, false, 5),
+    HARD (13.0, false, true, true,0),
+    SPEED(16.0, false, false, false, 0);
 
     private final double speed;
     private final boolean wrapsAtWalls;
+    private final boolean allowsBlueCoin;
+    private final boolean allowSilverCoin;
+    private final int initialObstacleCount;
 
-    /**
-     * Defines one combination of movement speed and wall behavior.
-     * @param speed base movement steps per second
-     * @param wrapsAtWalls whether the snake can normally cross an edge
-     */
-    Difficulty (double speed, boolean wrapsAtWalls){
+    Difficulty(
+            double speed,
+            boolean wrapsAtWalls,
+            boolean allowsBlueCoin,
+            boolean allowsSilverCoin,
+            int initialObstacleCount
+    ){
         this.speed = speed;
         this.wrapsAtWalls = wrapsAtWalls;
+        this.allowsBlueCoin = allowsBlueCoin;
+        this.allowSilverCoin = allowsSilverCoin;
+        this.initialObstacleCount = initialObstacleCount;
     }
 
-    /**
-     * @return the base movement rate in steps per second
-     */
     public double getSpeed(){
-        return speed;
+    return speed;
     }
 
-    /**
-     * @return {@code true} if movement normally wraps across edges
-     */
     public boolean wrapsAtWalls(){
         return wrapsAtWalls;
+    }
+
+    public boolean allowsBlueCoin(){
+        return allowsBlueCoin;
+    }
+
+    public boolean allowsSilverCoin(){
+        return allowSilverCoin;
+    }
+
+    public int getInitialObstacleCount(){
+        return initialObstacleCount;
     }
 }

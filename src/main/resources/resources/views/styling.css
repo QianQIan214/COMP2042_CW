@@ -64,3 +64,7 @@
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 20;
 }
+
+.selectedDifficulty{
+      -fx-background-image:url("res/btn_pressed.png");
+}

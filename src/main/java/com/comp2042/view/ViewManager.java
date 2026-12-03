@@ -7,6 +7,9 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import javafx.scene.Scene;
+import javafx.scene.layout.AnchorPane;
+import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
 
@@ -54,4 +57,26 @@ public class ViewManager {
     public Stage getGameStage() {
         return gameStage;
     }
+
+    public void showDifficultyMenu(){
+        try{
+            FXMLLoader loader = new FXMLLoader(
+                    Main.class.getResource("/resources/views/DifficultyMenu.fxml")
+            );
+            AnchorPane root = loader.load();
+            primaryStage.setScene(new Scene (root));
+            primaryStage.show();
+        }catch (IOException exception){
+            throw new IllegalStateException("Could not load the difficulty menu.",exception);
+        }
+    }
+
+    public Stage createGameStage(){
+        Stage stage = new Stage();
+        stage.setTitle("Snake Game");
+        stage.getIcons().add(snakeLogo);
+        stage.setResizable(false);
+        return stage;
+    }
+
 }

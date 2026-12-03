@@ -1,218 +1,249 @@
 package com.comp2042.view;
 
-import com.comp2042.controller.GameController;
-import com.comp2042.controller.MainMenuController;
-import com.comp2042.model.Game;
-import com.comp2042.model.Obstacle;
-import com.comp2042.model.Snake;
-import com.comp2042.model.coins.Coin;
+import com.comp2042.entity.Board;
+import com.comp2042.entity.Direction;
+import com.comp2042.entity.Snake;
+import com.comp2042.entity.coins.Coin;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
-import javafx.scene.input.KeyCode;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
-import java.awt.*;
+import java.awt.Point;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+/** Renders the game grid and the status supplied by the controller. */
 public class GameView {
+    private static final String SPRITE_DIRECTORY = "resources/views/res/";
+    private static final String STYLESHEET = "resources/views/styling.css";
+    private static final Color BOARD_COLOR = Color.web("feffe4");
+    private static final double STANDARD_CELL_SIZE = 20;
+    private static final double SMALL_CELL_SIZE = 10;
+    private static final int SMALL_CELL_HEIGHT_THRESHOLD = 50;
+    private static final double COIN_INSET = 3;
 
-    public Canvas gridCanvas;
-    public GraphicsContext gc;
+    private final Board board;
+    private final Canvas canvas;
+    private final GraphicsContext graphics;
+    private final Label gameOverLabel = createLabel("gameOverLabel", "GAME OVER");
+    private final Label gameWonLabel = createLabel("gameWonLabel", "YOU WON!");
+    private final Label scoreLabel = createLabel("scoreLabel", "Score: 0");
+    private final Scene scene;
+    private final double baseCellSize;
+    private final double windowedWidth;
+    private final double windowedHeight;
+    private double scale = 1;
 
-    public Label gameOverLabel;
-    public Label gameWonLabel;
-    public Label scoreLabel;
-    private boolean gameOverVis = false;
-    private boolean gameWonVis = false;
+    private final ImageView headSprite = loadSprite("snakehead.png");
+    private final ImageView bodySprite = loadSprite("snakebody.png");
+    private final ImageView cornerSprite = loadSprite("snaketurnleft.png");
+    private final ImageView tailSprite = loadSprite("snaketail.png");
+    private final Map<String, Image> coinSprites = new HashMap<>();
+    private final SnapshotParameters spriteSnapshot = new SnapshotParameters();
 
-    private Game game;
-    private double initX;
-    private double initY;
-    private double fullScale = 1;
-    private boolean fullsize = false;
-    private int[][] turnArray = new int[MainMenuController.getxValue()][MainMenuController.getyValue()];
-
-    public GameView(Game game) {
-        this.game = game;
-    }
-
-    public void makeScene(Scene scene, Snake snek, Coin coin) {
-        Scene gameScene = scene;
-        gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
-        initX = scene.getWidth();
-        initY = scene.getHeight();
-        gc = gridCanvas.getGraphicsContext2D();
-        drawGrid(coin, snek, gc);
-
-        gameOverLabel = new Label("GAME OVER");
-        gameOverLabel.setId("gameOverLabel");
-        String css = "resources/views/styling.css";
-        gameOverLabel.getStylesheets().add(css);
+    /**
+     * Builds a scene with a canvas sized to the board and labels for the round status.
+     *
+     * @param board board supplying the dimensions and obstacle positions
+     */
+    public GameView(Board board) {
+        this.board = board;
+        baseCellSize = board.getHeight() > SMALL_CELL_HEIGHT_THRESHOLD ? SMALL_CELL_SIZE : STANDARD_CELL_SIZE;
+        windowedWidth = board.getWidth() * baseCellSize;
+        windowedHeight = board.getHeight() * baseCellSize;
+        canvas = new Canvas(windowedWidth, windowedHeight);
+        canvas.setId("gameGrid");
+        graphics = canvas.getGraphicsContext2D();
+        spriteSnapshot.setFill(Color.TRANSPARENT);
         gameOverLabel.setVisible(false);
-
-        gameWonLabel = new Label("YOU WON!");
-        gameWonLabel.setId("gameWonLabel");
-        gameWonLabel.getStylesheets().add(css);
         gameWonLabel.setVisible(false);
-
-        scoreLabel = new Label("Score: " + game.getScorePoints());
-        scoreLabel.setId("scoreLabel");
-        scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
-        scoreLabel.setVisible(true);
+
+        StackPane pane = new StackPane(canvas, gameOverLabel, gameWonLabel, scoreLabel);
+        pane.setPadding(new Insets(20));
+        StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
+        StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
+        StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
+        scene = new Scene(pane, windowedWidth, windowedHeight);
     }
 
-    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
-        primaryStage.setFullScreen(fullScreen);
+    /** {@return the game scene to attach to a stage} */
+    public Scene getScene() {
+        return scene;
+    }
 
-        double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
-        double yScaling = Screen.getPrimary().getVisualBounds().getWidth() / initX;
+    /**
+     * Displays the round outcome and score supplied by the controller.
+     *
+     * @param gameOver whether to show the game-over label
+     * @param won whether to show the victory label
+     * @param score total points to display
+     */
+    public void showStatus(boolean gameOver, boolean won, int score) {
+        gameOverLabel.setVisible(gameOver);
+        gameWonLabel.setVisible(won);
+        scoreLabel.setText("Score: " + score);
+    }
 
-        if (fullScreen && !fullsize) {
-            if (xScaling < yScaling) {
-                fullScale = xScaling;
-            } else {
-                fullScale = yScaling;
-            }
-            gridCanvas.setWidth(gridCanvas.getWidth() * fullScale);
-            gridCanvas.setHeight(gridCanvas.getHeight() * fullScale);
-            fullsize = true;
-        } else if (!fullScreen) {
-            fullScale = 1;
-            gridCanvas.setWidth(initX);
-            gridCanvas.setHeight(initY);
-            fullsize = false;
+    /**
+     * Changes the display mode and scales the canvas and labels to match.
+     *
+     * @param fullscreen {@code true} for fullscreen, {@code false} for windowed mode
+     * @param stage stage containing the game scene
+     */
+    public void setFullscreen(boolean fullscreen, Stage stage) {
+        stage.setFullScreen(fullscreen);
+        var bounds = Screen.getPrimary().getVisualBounds();
+        scale = fullscreen ? Math.min(bounds.getWidth() / windowedWidth, bounds.getHeight() / windowedHeight) : 1;
+        canvas.setWidth(windowedWidth * scale);
+        canvas.setHeight(windowedHeight * scale);
+        String statusStyle = fullscreen ? "-fx-font-size: 50;" : "-fx-font-size: 15;";
+        gameOverLabel.setStyle(statusStyle);
+        gameWonLabel.setStyle(statusStyle);
+        scoreLabel.setStyle(fullscreen ? "-fx-font-size: 35;" : "-fx-font-size: 15;");
+    }
+
+    /**
+     * Redraws the background, coin, snake and obstacles at the current scale.
+     *
+     * @param coin current coin, which is skipped if its position is absent
+     * @param snake snake supplying the piece positions and movement directions
+     */
+    public void drawGrid(Coin coin, Snake snake) {
+        graphics.setFill(BOARD_COLOR);
+        graphics.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        drawCoin(coin);
+
+        List<Snake.Segment> body = snake.getBody();
+        for (int index = 0; index < body.size(); index++) {
+            drawBodySegment(body, index);
+        }
+        drawSprite(headSprite, snake.getHead(), rotation(snake.getDirection()));
+
+        double cellSize = baseCellSize * scale;
+        graphics.setFill(Color.BLACK);
+        for (Point cell : board.getObstacles()) {
+            graphics.fillRect(cell.x * cellSize, cell.y * cellSize, cellSize, cellSize);
+        }
+    }
+
+    /**
+     * Draws the coin within its cell and caches its image for later frames.
+     *
+     * @param coin coin to draw if it has a position
+     */
+    private void drawCoin(Coin coin) {
+        Point position = coin.getPos();
+        if (position == null) {
+            return;
+        }
+        double cellSize = baseCellSize * scale;
+        double coinSize = cellSize - COIN_INSET * scale;
+        Image image = coinSprites.computeIfAbsent(coin.getSpriteName(), name -> new Image(SPRITE_DIRECTORY + name));
+        graphics.drawImage(image, position.x * cellSize, position.y * cellSize, coinSize, coinSize);
+    }
+
+    /**
+     * Chooses and draws the tail, straight or corner sprite for a segment.
+     *
+     * @param body body segments ordered from tail toward the head
+     * @param index index of the segment to draw
+     */
+    private void drawBodySegment(List<Snake.Segment> body, int index) {
+        Snake.Segment segment = body.get(index);
+        Point position = segment.position();
+        Direction forward = segment.towardHead();
+        if (index == 0) {
+            drawSprite(tailSprite, position, rotation(forward));
+            return;
         }
 
-        gameOverLabel.setFont(new Font("Arial", 25 * fullScale));
-        gameWonLabel.setFont(new Font("Arial", 25 * fullScale));
-        drawGrid(coin, snek, obstacle, gc, false, 0);
-    }
-
-    public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) { //a and b not use for method
-        gc.setFill(game.getColor());
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
-
-        gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
-
-        int bodyIndex = 0;
-        for (Point point : snek.getBody()) {
-            drawBody(snek, point, bodyIndex);
-            bodyIndex++;
-        }
-
-        drawHead(snek);
-
-        gc.setFill(obstacle.getColor());
-        for (Point point : obstacle.getObstacles()) {
-            gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
-        }
-    }
-
-    private void drawGrid(Coin coin, Snake snek, GraphicsContext gc) {
-        gc.setFill(game.getColor());
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
-
-        gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
-
-        int bodyIndex = 0;
-        for (Point point : snek.getBody()) {
-            drawBody(snek, point, bodyIndex);
-            bodyIndex++;
-        }
-
-        drawHead(snek);
-    }
-//
-    private void drawHead(Snake snek) {
-        snek.getImageViewHead().setRotate(snek.getSnakeDir());
-        SnapshotParameters params = new SnapshotParameters();
-        params.setFill(Color.TRANSPARENT);
-        Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
-        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
-    }
-
-    private void drawBody(Snake snek, Point point, int index) {
-        Image rotatedImage;
-        if (snek.getBody().size() <= 1) {
-            snek.getImageViewTail().setRotate(snek.getSnakeDir());
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTail().snapshot(params, null);
-        } else if (index == 0) {
-            int rotateTail;
-            if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() && snek.getBody().get(1).getY() == snek.getBody().get(0).getY() - 1) {
-                rotateTail = 0;
-            } else if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() && snek.getBody().get(1).getY() == snek.getBody().get(0).getY() + 1) {
-                rotateTail = 180;
-            } else if (snek.getBody().get(1).getX() == snek.getBody().get(0).getX() - 1 && snek.getBody().get(1).getY() == snek.getBody().get(0).getY()) {
-                rotateTail = 270;
-            } else {
-                rotateTail = 90;
-            }
-            snek.getImageViewTail().setRotate(rotateTail);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTail().snapshot(params, null);
-        } else if (index > 0 && (turnArray[(int) snek.getBody().get(index).getX()][(int) snek.getBody().get(index).getY()] != 0)) {
-            snek.getImageViewTurn().setRotate(90 * turnArray[(int) snek.getBody().get(index).getX()][(int) snek.getBody().get(index).getY()]);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewTurn().snapshot(params, null);
+        Direction backward = body.get(index - 1).towardHead().opposite();
+        if (backward.isHorizontal() == forward.isHorizontal()) {
+            drawSprite(bodySprite, position, forward.isHorizontal() ? rotation(Direction.LEFT) : rotation(Direction.UP));
         } else {
-            snek.getImageViewBody().setRotate(snek.getBodyDir(index));
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            rotatedImage = snek.getImageViewBody().snapshot(params, null);
-        }
-
-        if (turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] != 0) {
-            turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] = 0;
-        }
-
-        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
-    }
-
-    public void turnDir(Snake snek) {
-        if ((GameController.lastKey == KeyCode.LEFT && GameController.key == KeyCode.UP) || (GameController.lastKey == KeyCode.DOWN && GameController.key == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
-        } else if ((GameController.lastKey == KeyCode.LEFT && GameController.key == KeyCode.DOWN) || (GameController.lastKey == KeyCode.UP && GameController.key == KeyCode.RIGHT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 3;
-        } else if ((GameController.lastKey == KeyCode.RIGHT && GameController.key == KeyCode.UP) || (GameController.lastKey == KeyCode.DOWN && GameController.key == KeyCode.LEFT)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 1;
-        } else if ((GameController.lastKey == KeyCode.UP && GameController.key == KeyCode.LEFT) || (GameController.lastKey == KeyCode.RIGHT && GameController.key == KeyCode.DOWN)) {
-            turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 4;
-        } else turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
-    }
-
-    public void gameOver(Snake snek) {
-        if (snek.getDead() && !gameOverVis) {
-            gameOverVis = true;
-            gameOverLabel.setVisible(true);
-        } else if (!snek.getDead() && gameOverVis) {
-            gameOverLabel.setVisible(false);
-            gameOverVis = false;
+            drawSprite(cornerSprite, position, cornerRotation(backward, forward));
         }
     }
 
-    public void gameWon() {
-        if (game.gameWon() && !gameWonVis) {
-            gameWonVis = true;
-            gameWonLabel.setVisible(true);
-        } else if (!game.gameWon() && gameWonVis) {
-            gameWonVis = false;
-            gameWonLabel.setVisible(false);
+    /**
+     * Finds the rotation for a corner with two perpendicular arms.
+     *
+     * @param first direction of one arm away from the corner
+     * @param second direction of the other arm away from the corner
+     * @return clockwise rotation in degrees for the corner sprite
+     */
+    private int cornerRotation(Direction first, Direction second) {
+        Direction horizontal = first.isHorizontal() ? first : second;
+        Direction vertical = first.isHorizontal() ? second : first;
+        if (horizontal == Direction.LEFT) {
+            return vertical == Direction.UP ? rotation(Direction.RIGHT) : rotation(Direction.UP);
         }
+        return vertical == Direction.UP ? rotation(Direction.DOWN) : rotation(Direction.LEFT);
     }
 
-    public void updateScoreLabel() {
-        scoreLabel.setText("Score: " + game.getScorePoints());
+    /**
+     * Maps a movement direction to the angle of an upward-facing base sprite.
+     *
+     * @param direction direction the sprite should face
+     * @return clockwise rotation in degrees
+     */
+    private int rotation(Direction direction) {
+        return switch (direction) {
+            case UP -> 0;
+            case RIGHT -> 90;
+            case DOWN -> 180;
+            case LEFT -> 270;
+        };
     }
 
+    /**
+     * Draws a rotated sprite scaled to one board cell.
+     *
+     * @param sprite image view to rotate and snapshot
+     * @param position grid cell in which to draw the sprite
+     * @param degrees clockwise rotation in degrees
+     */
+    private void drawSprite(ImageView sprite, Point position, int degrees) {
+        sprite.setRotate(degrees);
+        Image image = sprite.snapshot(spriteSnapshot, null);
+        double cellSize = baseCellSize * scale;
+        graphics.drawImage(image, position.x * cellSize, position.y * cellSize, cellSize, cellSize);
+    }
+
+    /**
+     * Loads a sprite from the game's image resources.
+     *
+     * @param name image file name within the sprite directory
+     * @return an image view used to rotate and snapshot the sprite
+     */
+    private static ImageView loadSprite(String name) {
+        return new ImageView(new Image(SPRITE_DIRECTORY + name));
+    }
+
+    /**
+     * Creates a status label and attaches the game's stylesheet.
+     *
+     * @param id JavaFX node ID used for styling and lookup
+     * @param text initial label text
+     * @return the configured label
+     */
+    private static Label createLabel(String id, String text) {
+        Label label = new Label(text);
+        label.setId(id);
+        label.getStylesheets().add(STYLESHEET);
+        return label;
+    }
 }

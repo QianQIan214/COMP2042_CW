@@ -10,10 +10,12 @@ import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -29,7 +31,7 @@ public class GameView {
     private static final String SPRITE_DIRECTORY = "resources/views/res/";
     private static final String STYLESHEET = "resources/views/styling.css";
     private static final Color BOARD_COLOR = Color.web("feffe4");
-    private static final double STANDARD_CELL_SIZE = 20;
+    private static final double STANDARD_CELL_SIZE = 26;
     private static final double SMALL_CELL_SIZE = 10;
     private static final int SMALL_CELL_HEIGHT_THRESHOLD = 50;
     private static final double COIN_INSET = 3;
@@ -40,6 +42,12 @@ public class GameView {
     private final Label gameOverLabel = createLabel("gameOverLabel", "GAME OVER");
     private final Label gameWonLabel = createLabel("gameWonLabel", "YOU WON!");
     private final Label scoreLabel = createLabel("scoreLabel", "Score: 0");
+    private final StackPane pauseOverlay = new StackPane();
+    private final Label pauseTitle = new Label("PAUSED");
+    private int dailyChallengeTarget;
+    private Runnable resumeAction = () -> { };
+    private Runnable restartAction = () -> { };
+    private Runnable returnAction = () -> { };
     private final Scene scene;
     private final double baseCellSize;
     private final double windowedWidth;
@@ -71,12 +79,30 @@ public class GameView {
         gameWonLabel.setVisible(false);
         scoreLabel.setFont(new Font("Arial", 20));
 
-        StackPane pane = new StackPane(canvas, gameOverLabel, gameWonLabel, scoreLabel);
+        Button resumeButton = pauseButton("Continue");
+        Button restartButton = pauseButton("Restart Challenge / Game");
+        Button returnButton = pauseButton("Return to Game Menu");
+        resumeButton.setOnAction(event -> resumeAction.run());
+        restartButton.setOnAction(event -> restartAction.run());
+        returnButton.setOnAction(event -> returnAction.run());
+        pauseTitle.setStyle("-fx-font-size: 30px; -fx-text-fill: white; -fx-font-weight: bold;");
+        VBox pauseCard = new VBox(18, pauseTitle, resumeButton, restartButton, returnButton);
+        pauseCard.setAlignment(Pos.CENTER);
+        pauseCard.setPadding(new Insets(30));
+        pauseCard.setMaxWidth(420);
+        pauseCard.setStyle("-fx-background-color: rgba(30, 30, 30, 0.94); -fx-background-radius: 12;");
+        pauseOverlay.getChildren().add(pauseCard);
+        pauseOverlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.48);");
+        pauseOverlay.setVisible(false);
+        pauseOverlay.setManaged(false);
+
+        StackPane pane = new StackPane(canvas, gameOverLabel, gameWonLabel, scoreLabel, pauseOverlay);
+        pane.setFocusTraversable(true);
         pane.setPadding(new Insets(20));
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
-        scene = new Scene(pane, windowedWidth, windowedHeight);
+        scene = new Scene(pane, 800, 600);
     }
 
     /** {@return the game scene to attach to a stage} */
@@ -94,7 +120,36 @@ public class GameView {
     public void showStatus(boolean gameOver, boolean won, int score) {
         gameOverLabel.setVisible(gameOver);
         gameWonLabel.setVisible(won);
-        scoreLabel.setText("Score: " + score);
+        scoreLabel.setText(dailyChallengeTarget > 0
+                ? "Daily Challenge: " + score + " / " + dailyChallengeTarget
+                : "Score: " + score);
+    }
+
+    /** Sets the target shown for a daily challenge round. */
+    public void setDailyChallengeTarget(int target) {
+        dailyChallengeTarget = target;
+    }
+
+    /** Supplies the actions used by the pause overlay buttons. */
+    public void setPauseActions(Runnable resume, Runnable restart, Runnable returnToMenu) {
+        resumeAction = resume;
+        restartAction = restart;
+        returnAction = returnToMenu;
+    }
+
+    /** Shows or hides the in-game pause menu. */
+    public void showPauseMenu(boolean show) {
+        pauseOverlay.setVisible(show);
+        pauseOverlay.setManaged(show);
+        pauseOverlay.toFront();
+    }
+
+    private static Button pauseButton(String text) {
+        Button button = new Button(text);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setPrefHeight(48);
+        button.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        return button;
     }
 
     /**

@@ -125,19 +125,33 @@ public class GameView {
                 : "Score: " + score);
     }
 
-    /** Sets the target shown for a daily challenge round. */
+    /**
+     * Sets the target shown for a daily challenge round.
+     *
+     * @param target points required to complete the challenge
+     */
     public void setDailyChallengeTarget(int target) {
         dailyChallengeTarget = target;
     }
 
-    /** Supplies the actions used by the pause overlay buttons. */
+    /**
+     * Supplies the actions used by the pause overlay buttons.
+     *
+     * @param resume action that resumes the current round
+     * @param restart action that resets the current round
+     * @param returnToMenu action that returns to the game hub
+     */
     public void setPauseActions(Runnable resume, Runnable restart, Runnable returnToMenu) {
         resumeAction = resume;
         restartAction = restart;
         returnAction = returnToMenu;
     }
 
-    /** Shows or hides the in-game pause menu. */
+    /**
+     * Shows or hides the in-game pause menu.
+     *
+     * @param show {@code true} to display the pause menu
+     */
     public void showPauseMenu(boolean show) {
         pauseOverlay.setVisible(show);
         pauseOverlay.setManaged(show);

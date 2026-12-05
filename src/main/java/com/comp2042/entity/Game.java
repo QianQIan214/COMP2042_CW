@@ -74,7 +74,7 @@ public class Game {
         return difficulty.wrapsAtWalls();
     }
 
-    /** {@return the difficulty rules selected for this round} */
+    /** {@return the difficulty rules used for this round} */
     public Difficulty getDifficulty(){
         return difficulty;
     }

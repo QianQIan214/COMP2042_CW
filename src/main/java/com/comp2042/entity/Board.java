@@ -25,7 +25,13 @@ public final class Board {
         this(width, height, new Random());
     }
 
-    /** Creates a board using a supplied random source, such as a date-based daily seed. */
+    /**
+     * Creates a board using a supplied random source, such as a date-based daily seed.
+     *
+     * @param width number of columns
+     * @param height number of rows
+     * @param random random source used to choose free cells
+     */
     public Board(int width, int height, Random random) {
         if (width < Snake.INIT_WIDTH || height < Snake.INIT_HEIGHT) {
             throw new IllegalArgumentException("The board must have room for the two-cell starting snake");
@@ -35,7 +41,11 @@ public final class Board {
         this.random = random;
     }
 
-    /** Replaces the random source so a round can restart from its original daily seed. */
+    /**
+     * Replaces the random source so a round can restart from its original daily seed.
+     *
+     * @param random random source used for future random placement
+     */
     public void setRandom(Random random) {
         this.random = random;
     }
@@ -163,10 +173,13 @@ public final class Board {
         }
     }
 
+    /**
+     * Returns the default object representation.
+     *
+     * @return this board's class name and identity hash
+     */
     @Override
     public String toString() {
         return super.toString();
     }
 }
-
-

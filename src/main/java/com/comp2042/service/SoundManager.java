@@ -14,9 +14,11 @@ public final class SoundManager {
             Preferences.userNodeForPackage(SoundManager.class);
     private static boolean soundEnabled = PREFERENCES.getBoolean("soundEnabled", true);
 
+    /** Prevents instances of this static sound utility. */
     private SoundManager() {
     }
 
+    /** Loads a sound resource and sets its playback volume. */
     private static AudioClip loadSound(String resourcePath) {
         URL soundUrl = Main.class.getResource(resourcePath);
         if (soundUrl == null) {
@@ -28,19 +30,15 @@ public final class SoundManager {
         return clip;
     }
 
-    /**
-     * Returns whether coin sound effects are enabled.
-     *
-     * @return {@code true} when sound effects are enabled
-     */
+    /** {@return whether sound effects are currently enabled} */
     public static boolean isSoundEnabled() {
         return soundEnabled;
     }
 
     /**
-     * Flips and persists the sound-effect setting.
+     * Toggles sound effects and persists the new preference.
      *
-     * @return the new enabled state
+     * @return {@code true} when sound is enabled after the toggle
      */
     public static boolean toggleSound() {
         soundEnabled = !soundEnabled;
@@ -51,7 +49,7 @@ public final class SoundManager {
         return soundEnabled;
     }
 
-    /** Plays the coin sound when sound effects are enabled. */
+    /** Plays the coin collection effect when sound is enabled. */
     public static void playCoinSound() {
         if (soundEnabled) {
             COIN_SOUND.stop();

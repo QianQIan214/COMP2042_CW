@@ -73,4 +73,8 @@ public class Game {
     public boolean wrapsAtWalls() {
         return difficulty.wrapsAtWalls();
     }
+
+    public Difficulty getDifficulty(){
+        return difficulty;
+    }
 }

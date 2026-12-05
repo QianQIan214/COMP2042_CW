@@ -12,7 +12,7 @@ public final class Board {
     private final int width;
     private final int height;
     private final Obstacle obstacles = new Obstacle();
-    private final Random random = new Random();
+    private Random random;
 
     /**
      * Creates an empty board with room for the two-cell starting snake.
@@ -22,11 +22,22 @@ public final class Board {
      * @throws IllegalArgumentException if the width is less than two or the height is less than one
      */
     public Board(int width, int height) {
+        this(width, height, new Random());
+    }
+
+    /** Creates a board using a supplied random source, such as a date-based daily seed. */
+    public Board(int width, int height, Random random) {
         if (width < Snake.INIT_WIDTH || height < Snake.INIT_HEIGHT) {
             throw new IllegalArgumentException("The board must have room for the two-cell starting snake");
         }
         this.width = width;
         this.height = height;
+        this.random = random;
+    }
+
+    /** Replaces the random source so a round can restart from its original daily seed. */
+    public void setRandom(Random random) {
+        this.random = random;
     }
 
     /** {@return the number of columns} */

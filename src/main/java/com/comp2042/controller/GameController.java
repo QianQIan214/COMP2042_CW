@@ -18,8 +18,12 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 import javafx.util.Duration;
+import com.comp2042.service.DailyChallengeStore;
+import com.comp2042.service.HighScoreStore;
+import com.comp2042.service.SoundManager;
 
 import java.awt.Point;
+import java.time.LocalDate;
 import java.util.Random;
 
 /** Coordinates keyboard input, the game loop and updates to the view. */
@@ -32,13 +36,18 @@ public class GameController {
     private final Game game;
     private final GameView gameView;
     private final Stage stage;
-    private final Runnable showMainMenu;
-    private final Random random = new Random();
+    private final Runnable showHubMenu;
+    private Random random;
+    private final LocalDate dailyChallengeDate;
+    private boolean paused;
+    private boolean wasRunningWhenPaused;
     private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> moveSnake()));
     private Snake snake;
     private Coin coin;
     private Direction nextDirection;
     private boolean directionQueued;
+    private boolean scoreRecorded;
+    private final Runnable showDifficultyMenu;
 
     /**
      * Connects an initial round to its scene, registers keyboard input and displays the first frame.
@@ -50,15 +59,26 @@ public class GameController {
      * @param stage window that hosts the game scene
      * @param showMainMenu action that reopens the main menu when the player leaves the round
      */
-    public GameController(Snake snake, Coin coin, Game game, GameView gameView, Stage stage, Runnable showMainMenu) {
+    public GameController(Snake snake, Coin coin, Game game, GameView gameView, Stage stage,
+                          Runnable showHubMenu, Runnable showDifficultyMenu, Random random, LocalDate dailyChallengeDate) {
         this.board = game.getBoard();
         this.snake = snake;
         this.coin = coin;
         this.game = game;
         this.gameView = gameView;
         this.stage = stage;
-        this.showMainMenu = showMainMenu;
+        this.showHubMenu = showHubMenu;
         nextDirection = snake.getDirection();
+        this.showDifficultyMenu = showDifficultyMenu;
+        this.random = random;
+        this.dailyChallengeDate = dailyChallengeDate;
+        gameView.setPauseActions(this::resume, this::reset, this::returnToHub);
+
+        board.addRandomObstacles(
+                snake,
+                coin.getPos(),
+                game.getDifficulty().getInitialObstacleCount()
+        );
 
         game.setWon(coin.getPos() == null);
         animation.setCycleCount(Animation.INDEFINITE);
@@ -83,16 +103,31 @@ public class GameController {
 
         if (!snake.getDead() && snake.ateCoin(coin)) {
             applyCoinEffect();
-            coin = nextCoin();
-            game.setWon(coin.getPos() == null);
+            if (dailyChallengeDate != null
+                    && game.getScorePoints() >= DailyChallengeStore.TARGET_SCORE) {
+                game.setWon(true);
+            } else {
+                coin = nextCoin();
+                game.setWon(coin.getPos() == null);
+            }
         }
 
         if (snake.getDead() || game.gameWon()) {
             animation.stop();
         }
-        if (!snake.getDead() || snake.hitSelf()) {
-            gameView.drawGrid(coin, snake);
+
+        if ((snake.getDead() || game.gameWon()) && !scoreRecorded) {
+            HighScoreStore.addScore(
+                    game.getScorePoints(),
+                    game.getDifficulty().name()
+            );
+            if (dailyChallengeDate != null) {
+                DailyChallengeStore.recordScore(dailyChallengeDate, game.getScorePoints());
+            }
+            scoreRecorded = true;
         }
+
+        gameView.drawGrid(coin, snake);
         updateStatus();
     }
 
@@ -107,13 +142,18 @@ public class GameController {
             case DOWN -> queueDirection(Direction.DOWN);
             case LEFT -> queueDirection(Direction.LEFT);
             case RIGHT -> queueDirection(Direction.RIGHT);
-            case P -> animation.stop();
+            case P -> togglePause();
             case TAB -> reset();
             case PLUS -> resize(true);
             case MINUS -> resize(false);
             case ESCAPE -> {
                 animation.stop();
-                showMainMenu.run();
+                showHubMenu.run();
+                stage.close();
+            }
+            case M -> {
+                animation.stop();
+                showDifficultyMenu.run();
                 stage.close();
             }
             default -> {
@@ -128,7 +168,7 @@ public class GameController {
      * @param direction direction requested by the player
      */
     private void queueDirection(Direction direction) {
-        if (snake.getDead() || game.gameWon()) {
+        if (paused || snake.getDead() || game.gameWon()) {
             return;
         }
         animation.play();
@@ -136,6 +176,43 @@ public class GameController {
             nextDirection = direction;
             directionQueued = true;
         }
+    }
+
+
+    /** Opens a pause overlay while preserving whether the round had started. */
+    private void togglePause() {
+        if (snake.getDead() || game.gameWon()) {
+            return;
+        }
+        if (paused) {
+            resume();
+            return;
+        }
+        wasRunningWhenPaused = animation.getStatus() == Animation.Status.RUNNING;
+        animation.pause();
+        paused = true;
+        gameView.showPauseMenu(true);
+    }
+
+    /** Hides the pause overlay and resumes only if the game was already moving. */
+    private void resume() {
+        if (!paused) {
+            return;
+        }
+        paused = false;
+        gameView.showPauseMenu(false);
+        if (wasRunningWhenPaused) {
+            animation.play();
+        }
+    }
+
+    /** Returns from the game window to the game menu. */
+    private void returnToHub() {
+        paused = false;
+        animation.stop();
+        gameView.showPauseMenu(false);
+        showHubMenu.run();
+        stage.close();
     }
 
     /**
@@ -151,15 +228,31 @@ public class GameController {
     /** Clears the round and draws a fresh board that waits for directional input. */
     private void reset() {
         animation.stop();
+        paused = false;
+        gameView.showPauseMenu(false);
+        if (dailyChallengeDate != null) {
+            random = new Random(dailyChallengeDate.toEpochDay());
+            board.setRandom(random);
+        }
         animation.jumpTo(Duration.ZERO);
         animation.setRate(game.getSpeed());
 
         board.clearObstacles();
         snake = new Snake(board, game.wrapsAtWalls());
         coin = new NormalCoin(board.randomFreeCell(snake));
+
+        game.resetScore();
+        scoreRecorded = false;
+
+        board.addRandomObstacles(
+                snake,
+                coin.getPos(),
+                game.getDifficulty().getInitialObstacleCount()
+        );
+
+
         nextDirection = snake.getDirection();
         directionQueued = false;
-        game.resetScore();
         game.setWon(coin.getPos() == null);
 
         gameView.drawGrid(coin, snake);
@@ -184,6 +277,7 @@ public class GameController {
             snake.ignoreBorders(true);
         }
         game.addPoints(coin.getPoints());
+        SoundManager.playCoinSound();
     }
 
     /**
@@ -199,10 +293,13 @@ public class GameController {
         return switch (random.nextInt(COIN_ROLL_RANGE)) {
             case 1 -> new GoldCoin(position);
             case 2 -> new RainbowCoin(position);
-            case 3 -> new BlueCoin(position);
-            case 4 -> board.hasObstacles() ? new NormalCoin(position) : new SilverCoin(position);
+            case 3 -> game.getDifficulty().allowsBlueCoin()
+                    ?new BlueCoin(position)
+                    :new NormalCoin(position);
+            case 4 -> game.getDifficulty().allowsSilverCoin()
+                    ? new SilverCoin(position)
+                    : new NormalCoin(position);
             default -> new NormalCoin(position);
         };
     }
 }
-

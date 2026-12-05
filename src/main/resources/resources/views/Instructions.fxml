@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="600.0" prefWidth="800.0"
+            xmlns="http://javafx.com/javafx/25.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.comp2042.controller.MainMenuController">
+    <stylesheets>
+        <URL value="@styling.css"/>
+    </stylesheets>
+    <children>
+        <Label id="title"
+               text="Instructions for Use"
+               alignment="CENTER"
+               layoutY="20.0"
+               prefWidth="800.0"
+               prefHeight="60.0"
+               AnchorPane.leftAnchor="0.0"
+               AnchorPane.rightAnchor="0.0"/>
+        <ScrollPane layoutX="55.0"
+                    layoutY="100.0"
+                    prefWidth="690.0"
+                    prefHeight="415.0"
+                    AnchorPane.leftAnchor="55.0"
+                    AnchorPane.rightAnchor="55.0"
+                    AnchorPane.topAnchor="100.0"
+                    AnchorPane.bottomAnchor="85.0"
+                    fitToWidth="true">
+            <content>
+                <VBox spacing="24.0"
+                      style="-fx-padding: 24.0;">
+
+                    <children>
+                    <Label text="How to Play"
+                               styleClass="instruction-heading"/>
+
+                    <Label text="Use the arrow keys to move the snake and collect coins. The game begins moving after you press a direction key."
+                               wrapText="true"
+                               maxWidth="650.0"
+                               styleClass="instruction-body"/>
+
+                    <Label text="Controls"
+                           styleClass="instruction-heading"/>
+
+                    <Label text="Arrow keys: Move the snake"
+                           styleClass="instruction-body"/>
+
+                    <Label text="P: Open the pause menu. Choose Continue, Restart, or Return to Game Menu."
+                           styleClass="instruction-body"/>
+
+                    <Label text="Tab: Restart the current game or challenge"
+                           styleClass="instruction-body"/>
+
+                    <Label text="M: Return to mode selection"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Esc: Return to the game menu"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Coins"
+                           styleClass="instruction-heading"/>
+
+                    <Label text="Red coin: Adds 5 points"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Gold coin: Adds 15 points"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Rainbow coin: Temporarily increases snake speed"
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Blue coin: Temporarily lets the snake pass through walls"
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Silver coin: Adds obstacles to the board"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Game Modes"
+                           styleClass="instruction-heading"/>
+
+                    <Label text="Easy: Slow speed, can pass through walls, and has no obstacles. Blue and silver coins do not appear."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Normal: Medium speed, can pass through walls, starts with obstacles, and can spawn Blue and Silver coins."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Hard: Fast speed, cannot pass through walls, and all coin types can appear."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Speed: Fastest speed, cannot pass through walls, and has no obstacles. Blue and silver coins do not appear."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Daily Challenge"
+                           styleClass="instruction-heading"/>
+
+                    <Label text="Open Daily Challenge from the game menu and choose Start Today's Challenge. Every player gets the same board and the same coin sequence for that calendar day."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="The goal is to reach 50 points. Your best score for today is saved on this computer. You can retry; restarting keeps today's challenge layout and coin sequence."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+
+                    <Label text="Settings"
+                           styleClass="instruction-heading"/>
+
+                    <Label text="Open Settings from the game menu to turn coin sound effects on or off. Your choice is remembered the next time you open the game."
+                           wrapText="true"
+                           maxWidth="650.0"
+                           styleClass="instruction-body"/>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+        <Button text="Return Home Page"
+                onAction="#handleHub"
+                layoutY="535.0"
+                prefWidth="240.0"
+                prefHeight="45.0"
+                styleClass="startAndQuitBtn"
+                AnchorPane.leftAnchor="280.0"/>
+    </children>
+</AnchorPane>

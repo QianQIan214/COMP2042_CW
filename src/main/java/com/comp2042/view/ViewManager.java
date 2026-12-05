@@ -11,7 +11,7 @@ import javafx.scene.Parent;
 
 import java.io.IOException;
 
-/** Loads menu pages and manages the menu and game windows. */
+/** Loads FXML pages and manages the menu and gameplay stages. */
 public class ViewManager {
 
     private Stage primaryStage = new Stage();
@@ -21,11 +21,11 @@ public class ViewManager {
 
     private Image snakeLogo = new Image("resources/views/res/SnakeLogoWhite.png");
 
-    /** Creates a manager with a menu stage and the game's window icon. */
+    /** Creates a view manager with a primary menu stage. */
     public ViewManager() {
     }
 
-    /** Loads and displays the initial main menu. */
+    /** Loads and displays the initial start page. */
     public void initalizeMainMenu() {
         try {
             FXMLLoader loader = new FXMLLoader();
@@ -44,12 +44,12 @@ public class ViewManager {
         primaryStage.show();
     }
 
-    /** @return the stage used for menu and information pages */
+    /** {@return the stage used to display menu and information pages} */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
 
-    /** Creates and stores a reusable game stage. */
+    /** Creates and configures the reusable gameplay stage. */
     public void initGameStage() {
         gameStage = new Stage();
         gameStage.setTitle("Snake Game");
@@ -57,12 +57,16 @@ public class ViewManager {
         gameStage.setResizable(false);
     }
 
-    /** @return the game stage, or {@code null} if it has not been initialized */
+    /** {@return the gameplay stage, or {@code null} before initialization} */
     public Stage getGameStage() {
         return gameStage;
     }
 
-    /** @return a configured, initially hidden stage for a game round */
+    /**
+     * Creates a configured gameplay stage without showing it.
+     *
+     * @return a new, initially hidden gameplay stage
+     */
     public Stage createGameStage(){
         Stage stage = new Stage();
         stage.setTitle("Snake Game");
@@ -71,6 +75,12 @@ public class ViewManager {
         return stage;
     }
 
+    /**
+     * Loads an FXML resource into the primary stage and displays it.
+     *
+     * @param resourcePath absolute classpath path of the FXML page
+     * @throws IllegalStateException if the resource is missing or cannot be loaded
+     */
     private void showMenu(String resourcePath){
         URL location = Main.class.getResource(resourcePath);
         if (location ==null){
@@ -86,7 +96,7 @@ public class ViewManager {
         }
     }
 
-    /** Opens the start page. */
+    /** Opens the initial start page. */
     public void showMainMenu(){
         showMenu("/resources/views/MainMenu.fxml");
     }
@@ -96,7 +106,7 @@ public class ViewManager {
         showMenu("/resources/views/DifficultyMenu.fxml");
     }
 
-    /** Opens the five-entry high-score page. */
+    /** Opens the page containing the top five saved scores. */
     public void showHighScores(){
         showMenu("/resources/views/HighScores.fxml");
     }
@@ -106,7 +116,7 @@ public class ViewManager {
         showMenu("/resources/views/Instructions.fxml");
     }
 
-    /** Opens the daily challenge information page. */
+    /** Opens today's challenge information page. */
     public void showDailyChallenge(){
         showMenu("/resources/views/DailyChallenge.fxml");
     }
@@ -116,7 +126,7 @@ public class ViewManager {
         showMenu("/resources/views/Settings.fxml");
     }
 
-    /** Opens the in-game feature hub. */
+    /** Opens the feature hub page. */
     public void showHubMenu(){
         showMenu("/resources/views/HubMenu.fxml");
     }

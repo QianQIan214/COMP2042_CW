@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"com.comp2042.app"},{"l":"com.comp2042.controller"},{"l":"com.comp2042.entity"},{"l":"com.comp2042.entity.coins"},{"l":"com.comp2042.service"},{"l":"com.comp2042.view"},{"l":"所有程序包","u":"allpackages-index.html","k":"18"}];updateSearchResults();

@@ -7,6 +7,10 @@ import java.util.List;
 
 /** The snake's position, direction, body and collision rules. */
 public class Snake {
+    /** Number of columns occupied by the initial snake. */
+    public static final int INIT_WIDTH = 2;
+    /** Number of rows occupied by the initial snake. */
+    public static final int INIT_HEIGHT = 1;
     /**
      * A body cell and the actual movement from that cell toward the head.
      *
@@ -14,8 +18,6 @@ public class Snake {
      * @param y zero-based row of the segment
      * @param towardHead direction taken toward the next segment, including across an edge
      */
-    public static final int INIT_WIDTH = 2;
-    public static final int INIT_HEIGHT = 1;
     public record Segment(int x, int y, Direction towardHead) {
         /** {@return a new point for this segment's position} */
         public Point position() {

@@ -33,6 +33,7 @@ public class MainMenuController {
     @FXML
     private Label challengeBestLabel;
 
+    /** Refreshes settings and daily-challenge labels after FXML loading. */
     @FXML
     private void initialize() {
         updateSoundToggleText();
@@ -43,6 +44,7 @@ public class MainMenuController {
         }
     }
 
+    /** Toggles the saved sound preference and refreshes its button label. */
     @FXML
     private void handleToggleSound() {
         SoundManager.toggleSound();
@@ -123,10 +125,16 @@ public class MainMenuController {
         viewManager.showHubMenu();
     }
 
+    /**
+     * Starts a regular round with the selected rules.
+     *
+     * @param difficulty mode that determines speed, wall behavior and obstacles
+     */
     public void startGame(Difficulty difficulty) {
         startGame(difficulty, new Random(), null);
     }
 
+    /** Creates and displays a regular or seeded daily-challenge round. */
     private void startGame(Difficulty difficulty, Random random, LocalDate dailyChallengeDate) {
         Stage gameStage = viewManager.createGameStage();
         Stage menuStage = viewManager.getPrimaryStage();

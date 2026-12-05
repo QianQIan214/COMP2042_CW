@@ -6,10 +6,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
+/** Builds the high-score list from locally saved score entries. */
 public class HighScoreController {
+    /** Populates the page with up to five scores when its FXML is loaded. */
     @FXML
     private VBox scoreList;
 
+    /** Returns the player to the feature hub. */
     @FXML
     private void initialize(){
         var scores = HighScoreStore.getTopScores();

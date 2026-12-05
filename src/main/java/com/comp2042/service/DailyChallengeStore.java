@@ -14,10 +14,22 @@ public final class DailyChallengeStore {
     private DailyChallengeStore() {
     }
 
+    /**
+     * Returns the best score saved for a local calendar date.
+     *
+     * @param date challenge date whose score should be read
+     * @return the saved score, or zero if no score has been recorded
+     */
     public static int getBestScore(LocalDate date) {
         return PREFERENCES.getInt(keyFor(date), 0);
     }
 
+    /**
+     * Saves a score when it beats the existing best for that date.
+     *
+     * @param date date of the challenge round
+     * @param score score earned in that round
+     */
     public static void recordScore(LocalDate date, int score) {
         if (score > getBestScore(date)) {
             PREFERENCES.putInt(keyFor(date), score);

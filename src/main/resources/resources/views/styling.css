@@ -13,33 +13,40 @@
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 18;
     -fx-text-fill: #ffffff;
+    -fx-background-color: transparent;
     -fx-background-image: url("res/btn.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .button:pressed {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 18;
+    -fx-text-fill: #000000;
+    -fx-background-color: transparent;
     -fx-background-image: url("res/btn_pressed.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .startAndQuitBtn {
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 18;
     -fx-text-fill: #ffffff;
+    -fx-background-color: transparent;
     -fx-background-image: url("res/btn.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .startAndQuitBtn:pressed {
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 18;
     -fx-text-fill: #000000;
+    -fx-background-color: transparent;
     -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 100% 100%;
 }
 
 .label {
@@ -67,4 +74,25 @@
 
 .selectedDifficulty{
       -fx-background-image:url("res/btn_pressed.png");
+      -fx-background-repeat: no-repeat;
+      -fx-background-size: 100% 100%;
+}
+
+.instruction-heading {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 25px;
+    -fx-text-fill: #222222;
+}
+
+.instruction-body {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 19px;
+    -fx-text-fill: #333333;
+    -fx-line-spacing: 9px;
+}
+
+.score-entry {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 22px;
+    -fx-text-fill: #333333;
 }

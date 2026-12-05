@@ -7,9 +7,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 
 <AnchorPane id="backgroundPane"
-            maxHeight="400.0" maxWidth="550.0"
-            minHeight="400.0" minWidth="550.0"
-            prefHeight="400.0" prefWidth="550.0"
+            prefHeight="600.0" prefWidth="800.0"
             xmlns="http://javafx.com/javafx/25.0.1"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.comp2042.controller.MainMenuController">
@@ -22,44 +20,54 @@
                alignment="CENTER"
                layoutY="75.0"
                prefHeight="50"
-               prefWidth="550.0"
+               prefWidth="800.0"
                text="Select a Mode"
                AnchorPane.leftAnchor="0.0"
                AnchorPane.rightAnchor="0.0"/>
         <Label alignment="CENTER"
                layoutY="145.0"
-               prefWidth="550.0"
+               prefWidth="800.0"
                text="Choose a mode to start playing"/>
 
         <HBox alignment="CENTER"
-              layoutY="205.0"
-              prefWidth="550.0"
-              spacing="5.0">
+              layoutY="230.0"
+              prefWidth="800.0"
+              spacing="12.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
             <children>
-                <Button prefHeight="40.0"
-                        prefWidth="115.0"
+                <Button prefHeight="50.0"
+                        prefWidth="140.0"
                         onAction="#selectEasy"
                         styleClass="startAndQuitBtn"
                         text="Easy"/>
 
-                <Button prefHeight="40.0"
-                        prefWidth="115.0"
+                <Button prefHeight="50.0"
+                        prefWidth="140.0"
                         onAction="#selectNormal"
                         styleClass="startAndQuitBtn"
                         text="Normal"/>
 
-                <Button prefHeight="40.0"
-                        prefWidth="115.0"
+                <Button prefHeight="50.0"
+                        prefWidth="140.0"
                         onAction="#selectHard"
                         styleClass="startAndQuitBtn"
                         text="Hard"/>
 
-                <Button prefHeight="40.0"
-                        prefWidth="115.0"
+                <Button prefHeight="50.0"
+                        prefWidth="140.0"
                         onAction="#selectSpeed"
                         styleClass="startAndQuitBtn"
                         text="Speed"/>
-                </children>
+
+            </children>
         </HBox>
+        <Button text="Return to Game Menu"
+                onAction="#handleHub"
+                layoutY="310.0"
+                prefWidth="260.0"
+                prefHeight="50.0"
+                styleClass="startAndQuitBtn"
+                AnchorPane.leftAnchor="270.0"/>
     </children>
 </AnchorPane>

@@ -28,10 +28,20 @@ public final class SoundManager {
         return clip;
     }
 
+    /**
+     * Returns whether coin sound effects are enabled.
+     *
+     * @return {@code true} when sound effects are enabled
+     */
     public static boolean isSoundEnabled() {
         return soundEnabled;
     }
 
+    /**
+     * Flips and persists the sound-effect setting.
+     *
+     * @return the new enabled state
+     */
     public static boolean toggleSound() {
         soundEnabled = !soundEnabled;
         PREFERENCES.putBoolean("soundEnabled", soundEnabled);
@@ -41,6 +51,7 @@ public final class SoundManager {
         return soundEnabled;
     }
 
+    /** Plays the coin sound when sound effects are enabled. */
     public static void playCoinSound() {
         if (soundEnabled) {
             COIN_SOUND.stop();

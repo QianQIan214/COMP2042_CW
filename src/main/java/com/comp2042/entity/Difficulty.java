@@ -27,22 +27,27 @@ public enum Difficulty {
         this.initialObstacleCount = initialObstacleCount;
     }
 
+    /** {@return the base movement rate in steps per second} */
     public double getSpeed(){
     return speed;
     }
 
+    /** {@return {@code true} if this mode lets the snake cross board edges} */
     public boolean wrapsAtWalls(){
         return wrapsAtWalls;
     }
 
+    /** {@return {@code true} if blue coins can spawn in this mode} */
     public boolean allowsBlueCoin(){
         return allowsBlueCoin;
     }
 
+    /** {@return {@code true} if silver coins can spawn in this mode} */
     public boolean allowsSilverCoin(){
         return allowSilverCoin;
     }
 
+    /** {@return the number of obstacles placed when a round begins} */
     public int getInitialObstacleCount(){
         return initialObstacleCount;
     }

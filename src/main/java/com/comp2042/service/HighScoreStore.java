@@ -5,16 +5,22 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.prefs.Preferences;
 
-/** Stores the five highest scores on this computer.*/
+/** Stores the five highest positive scores and their modes on this computer. */
 public class HighScoreStore {
     private static final Preferences PREFS=
             Preferences.userNodeForPackage(HighScoreStore.class);
     private static final String KEY = "topScores";
 
+    /** One saved score and the mode in which it was earned. */
     public record ScoreEntry(int score, String mode){}
 
     private HighScoreStore(){}
 
+    /**
+     * Reads and sorts the locally saved scores from highest to lowest.
+     *
+     * @return an immutable list containing at most five score entries
+     */
     public static List<ScoreEntry> getTopScores(){
         String saved = PREFS.get(KEY,"");
         List<ScoreEntry> scores = new ArrayList<>();
@@ -39,6 +45,12 @@ public class HighScoreStore {
         return List.copyOf(scores);
     }
 
+    /**
+     * Adds a positive score and keeps only the five highest entries.
+     *
+     * @param score points earned in the round
+     * @param mode name of the difficulty or game mode
+     */
     public static void addScore(int score, String mode){
         if (score <= 0){
             return;

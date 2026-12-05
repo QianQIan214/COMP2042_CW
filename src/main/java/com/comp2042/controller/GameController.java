@@ -57,7 +57,10 @@ public class GameController {
      * @param game rules and score for the round
      * @param gameView view used to display the round
      * @param stage window that hosts the game scene
-     * @param showMainMenu action that reopens the main menu when the player leaves the round
+     * @param showHubMenu action that returns to the feature hub
+     * @param showDifficultyMenu action that opens difficulty selection
+     * @param random random source shared with the board for deterministic daily rounds
+     * @param dailyChallengeDate challenge date, or {@code null} for a regular round
      */
     public GameController(Snake snake, Coin coin, Game game, GameView gameView, Stage stage,
                           Runnable showHubMenu, Runnable showDifficultyMenu, Random random, LocalDate dailyChallengeDate) {

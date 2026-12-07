@@ -10,27 +10,29 @@ GitHub repository: [COMP2042_CW](https://github.com/QianQian214/COMP2042_CW)
 
 ### Requirements
 
-- JDK 25
-- Maven Wrapper (included in the project)
-- JavaFX 25.0.1
+- JDK 25\
+- IntelliJ IDEA, or a terminal
+- An internet connection the first time Maven downloads the project dependencies
 
-The Maven compiler is configured to use Java release 21. JavaFX dependencies are managed through `pom.xml`.
+The project uses JavaFX 25.0.1. Maven downloads the JavaFX dependencies. The Java compiler is configured to use Java release 21.
 
 ### Run the Application
 
-From the project root, run:
+Open a terminal in the project root directory and run:
 
 ```bash
 bash ./mvnw javafx:run
 ```
+In IntelliJ IDEA, open the project as a Maven project, wait for Maven to load the dependencies, then run `com.comp2042.app.Main`.
 
-To build the project, run:
+### Build the Project
+From the project root directory, run:
 
 ```bash
 bash ./mvnw clean package
 ```
 
-In IntelliJ IDEA, import the project as a Maven project, allow Maven to load its dependencies, and run `com.comp2042.app.Main`.
+The packaged application is written to the `target/` directory.
 
 ## Implemented Features
 
@@ -40,7 +42,7 @@ In IntelliJ IDEA, import the project as a Maven project, allow Maven to load its
   - **Normal:** Standard movement; the snake can wrap across board edges; starts with five obstacles and supports special coins.
   - **Hard:** Faster movement; touching a board edge ends the game; supports special coins.
   - **Speed:** Fastest movement; touching a board edge ends the game; does not use blue and silver coins.
-- **Coins:** Different coins award points or affect gameplay. The standard, blue, silver, and rainbow coins award 5 points; the gold coin awards 15 points. Blue coins enable wall wrapping, silver coins add obstacles, and rainbow coins temporarily increase the snake's speed.
+- **Coins:** Standard, blue, silver, and rainbow coins are worth 5 points. Gold coins are worth 15 points. Blue coins temporarily allow wall wrapping, silver coins add obstacles, and rainbow coins temporarily increase the snake's speed.
 - **Top-five high scores:** The game saves and displays the five highest scores locally on the current computer.
 - **Daily challenge:** The date determines that day's board and coin sequence. The target is 50 points, and the best score for each date is saved locally.
 - **Gameplay instructions:** The instructions page explains the controls, game modes, coin effects, and daily challenge.
@@ -69,13 +71,33 @@ In IntelliJ IDEA, import the project as a Maven project, allow Maven to load its
 | Rainbow coin | 5 | Temporarily increases the snake's speed |
 | Gold coin | 15 | Adds bonus points |
 
-## Known Issues
+## Features Implemented but Not working
 
 None currently known.
 
-## Unimplemented Features
+## Features Not Implemented
 
-None. The features described in this README are implemented in the current version.
+None currently known.
+
+## Known Issues
+
+No known gameplay issues at the time of writing. The automated tests currently cover the board and snake logic; they do not automatically test the JavaFX interface or local score storage.
+
+## Tests
+
+The project contains two JUnit test classes:
+
+- `BoardTest`: 3 tests for board behavior.
+- `SnakeTest`: 3 tests for wall wrapping, wall collisions, and obstacle collisions.
+
+Run the tests from the project root directory:
+
+```bash
+bash ./mvnw test
+```
+
+The tests were run with Maven Wrapper: 6 tests, 0 failures, 0 errors, and 0 skipped.
+
 
 ## New Java Classes
 
@@ -111,6 +133,8 @@ None. The features described in this README are implemented in the current versi
 
 ## Development Issues and Resolution
 
-During development, the application initially failed to launch because the JavaFX main-class setting in pom.xml still referred to the old package after the project structure was refactored. Updating the main-class setting to com.comp2042.app.Main resolved the issue, and the project then built successfully in IntelliJ IDEA.
+After the project packages were reorganized, the JavaFX main-class setting in `pom.xml` still pointed to the old package. It was updated to `com.comp2042.app.Main`.
+
+The Maven Wrapper download URL was also corrected to point to Maven 3.10.2. The command `bash ./mvnw test` then completed successfully.
 
 
